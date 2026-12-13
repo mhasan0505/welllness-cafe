@@ -126,13 +126,20 @@ export function verifyLogin(
   email?: string,
   key?: string
 ): { ok: boolean; error?: string } {
+  if (getCount("auth_fails") > 20) {
+    return {
+      ok: false,
+      error: "Too many failed sign-in attempts. Please wait 10 minutes and try again.",
+    };
+  }
   if (!isEmailAllowed(email)) {
     bumpCount("auth_fails");
-    return { ok: false, error: "Wrong email or password" };
+    return { ok: false, error: "Email or password is not right." };
   }
   if (!isAuthed(key)) {
-    return { ok: false, error: "Wrong email or password" };
+    return { ok: false, error: "Email or password is not right." };
   }
+  counters.delete("auth_fails");
   return { ok: true };
 }
 

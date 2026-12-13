@@ -26,14 +26,38 @@ function toHtml(p){ return esc(p).replace(/\*([^*\n]+)\*/g, '<em>$1</em>').repla
 /* ---------------- backend ---------------- */
 function parseJson(r){
   return r.text().then(function(t){
-    try { return JSON.parse(t); }
-    catch (e) { throw new Error('Server returned an unexpected response (' + r.status + ')'); }
+    var d;
+    try { d = JSON.parse(t); }
+    catch (e) {
+      var err = new Error('Server returned an unexpected response (' + r.status + ')');
+      err.status = r.status;
+      throw err;
+    }
+    return { status: r.status, data: d };
   });
 }
 function api(body){
-  return fetch(EP, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(parseJson).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || 'Request failed'); return d; });
+  return fetch(EP, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(parseJson).then(function(res){
+    var d = res.data;
+    if (!d || !d.ok) {
+      var err = new Error((d && d.error) || 'Request failed');
+      err.status = res.status;
+      throw err;
+    }
+    return d;
+  });
 }
-function apiGet(q){ return fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + q + '&t=' + Date.now()).then(parseJson).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || 'Request failed'); return d; }); }
+function apiGet(q){
+  return fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + q + '&t=' + Date.now()).then(parseJson).then(function(res){
+    var d = res.data;
+    if (!d || !d.ok) {
+      var err = new Error((d && d.error) || 'Request failed');
+      err.status = res.status;
+      throw err;
+    }
+    return d;
+  });
+}
 function loadContent(){
   if (MODE === 'local') { var l = ls('wc_cms_local'); published = merge(D, l ? (l.data || l) : {}); return Promise.resolve(); }
   return apiGet('action=content').then(function(d){ published = merge(D, d.content || {}); });
@@ -603,7 +627,7 @@ $('loginForm').addEventListener('submit', function(e){
     ls('wc_admin', {ep:EP, key:KEY, em:EM}); ls('wc_admin_em', EM); start();
   }, function(err){
     var msg = (err && err.message) || '';
-    showErr(/password|email/i.test(msg) ? 'Email or password is not right.' : (msg || 'Could not reach the server. Please try again in a moment.'));
+    showErr(err && err.status === 401 ? (msg || 'Email or password is not right.') : (msg || 'Could not reach the server. Please try again in a moment.'));
   })
   .then(function(){ btn.disabled = false; setLoginBtnLabel(btn, 'Sign in'); });
 });

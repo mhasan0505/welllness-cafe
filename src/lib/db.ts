@@ -3,6 +3,10 @@ import mysql, { Pool } from "mysql2/promise";
 let pool: Pool | null = null;
 let schemaReady: Promise<void> | null = null;
 
+function isPlaceholder(v: string): boolean {
+  return /^(your_|change[-_]this|placeholder)/i.test(v.trim());
+}
+
 export function isMysqlConfigured(): boolean {
   if ((process.env.DATABASE_URL || "").trim()) return true;
   return !!(
@@ -17,6 +21,11 @@ export function getPool(): Pool {
 
   const url = (process.env.DATABASE_URL || "").trim();
   if (url) {
+    if (isPlaceholder(url)) {
+      throw new Error(
+        "Database configuration error: DATABASE_URL still contains a placeholder value."
+      );
+    }
     pool = mysql.createPool({
       uri: url,
       waitForConnections: true,
@@ -25,6 +34,15 @@ export function getPool(): Pool {
       charset: "utf8mb4",
     });
   } else {
+    const user = (process.env.MYSQL_USER || "").trim();
+    const database = (process.env.MYSQL_DATABASE || "").trim();
+    const password = process.env.MYSQL_PASSWORD || "";
+    if (isPlaceholder(user) || isPlaceholder(database) || isPlaceholder(password)) {
+      throw new Error(
+        "Database configuration error: replace placeholder MYSQL_* values in your hosting environment variables (or clear them to use file storage)."
+      );
+    }
+
     const ssl =
       process.env.MYSQL_SSL === "true" || process.env.MYSQL_SSL === "1"
         ? { rejectUnauthorized: false }
@@ -33,9 +51,9 @@ export function getPool(): Pool {
     pool = mysql.createPool({
       host: (process.env.MYSQL_HOST || "127.0.0.1").trim(),
       port: Number(process.env.MYSQL_PORT || 3306),
-      user: (process.env.MYSQL_USER || "").trim(),
-      password: process.env.MYSQL_PASSWORD || "",
-      database: (process.env.MYSQL_DATABASE || "").trim(),
+      user,
+      password,
+      database,
       waitForConnections: true,
       connectionLimit: 5,
       queueLimit: 0,
