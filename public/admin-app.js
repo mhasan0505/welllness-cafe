@@ -24,10 +24,16 @@ function toPlain(h){ return String(h || '').replace(/<em>(.*?)<\/em>/g, '*$1*').
 function toHtml(p){ return esc(p).replace(/\*([^*\n]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>'); }
 
 /* ---------------- backend ---------------- */
-function api(body){
-  return fetch(EP, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || 'Request failed'); return d; });
+function parseJson(r){
+  return r.text().then(function(t){
+    try { return JSON.parse(t); }
+    catch (e) { throw new Error('Server returned an unexpected response (' + r.status + ')'); }
+  });
 }
-function apiGet(q){ return fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + q + '&t=' + Date.now()).then(function(r){ return r.json(); }).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || 'Request failed'); return d; }); }
+function api(body){
+  return fetch(EP, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(parseJson).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || 'Request failed'); return d; });
+}
+function apiGet(q){ return fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + q + '&t=' + Date.now()).then(parseJson).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || 'Request failed'); return d; }); }
 function loadContent(){
   if (MODE === 'local') { var l = ls('wc_cms_local'); published = merge(D, l ? (l.data || l) : {}); return Promise.resolve(); }
   return apiGet('action=content').then(function(d){ published = merge(D, d.content || {}); });
@@ -573,19 +579,36 @@ function start(){
   if (view === 'orders') drawRows();
 }
 var _render = render; render = function(){ _render(); if (view === 'orders') drawRows(); if (view === 'hero') heroPrev(); };
+function setLoginBtnLabel(btn, text){
+  var lbl = btn && btn.querySelector('.btn-lbl');
+  if (lbl) lbl.textContent = text;
+  else if (btn) btn.textContent = text;
+}
+var pwToggle = $('pwToggle');
+if (pwToggle) pwToggle.addEventListener('click', function(){
+  var inp = $('pw'); if (!inp) return;
+  var showing = inp.type === 'text';
+  inp.type = showing ? 'password' : 'text';
+  pwToggle.setAttribute('aria-pressed', String(!showing));
+  pwToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  var u = pwToggle.querySelector('use');
+  if (u) u.setAttribute('href', showing ? '#i-eye' : '#i-eye-off');
+});
 $('loginForm').addEventListener('submit', function(e){
-  e.preventDefault(); var btn = $('loginBtn'); EP = window.WC_ORDER_ENDPOINT || $('ep').value.trim(); KEY = $('pw').value; MODE = 'remote'; var EM = $('em').value.trim().toLowerCase();
+  e.preventDefault(); var btn = $('loginBtn'); var epEl = $('ep'); EP = window.WC_ORDER_ENDPOINT || (epEl ? epEl.value.trim() : '') || '/api/backend'; KEY = $('pw').value; MODE = 'remote'; var EM = $('em').value.trim().toLowerCase();
   if (!EM) { showErr('Enter your admin email.'); $('em').focus(); return; }
   if (!KEY) { showErr('Enter your password.'); $('pw').focus(); return; }
-  if (!EP) { showErr('Paste the backend link, or open in this browser only.'); return; }
-  btn.disabled = true; btn.textContent = 'Signing in…'; $('loginErr').hidden = true;
+  btn.disabled = true; setLoginBtnLabel(btn, 'Signing in…'); $('loginErr').hidden = true;
   api({action:'login', key:KEY, email:EM}).then(function(){ return Promise.all([loadContent(), loadOrders()]); }).then(function(){
     ls('wc_admin', {ep:EP, key:KEY, em:EM}); ls('wc_admin_em', EM); start();
-  }, function(err){ showErr(/password|email/i.test(err.message) ? 'Email or password is not right.' : 'Could not reach the backend. Check the link and that it is deployed for “Anyone”.'); })
-  .then(function(){ btn.disabled = false; btn.textContent = 'Sign in'; });
+  }, function(err){
+    var msg = (err && err.message) || '';
+    showErr(/password|email/i.test(msg) ? 'Email or password is not right.' : (msg || 'Could not reach the server. Please try again in a moment.'));
+  })
+  .then(function(){ btn.disabled = false; setLoginBtnLabel(btn, 'Sign in'); });
 });
 function showErr(t){ $('loginErr').textContent = t; $('loginErr').hidden = false; }
-$('demoBtn').addEventListener('click', function(){ MODE = 'local'; ls('wc_admin', {local:true}); loadContent().then(start); });
+if ($('demoBtn')) $('demoBtn').addEventListener('click', function(){ MODE = 'local'; ls('wc_admin', {local:true}); loadContent().then(start); });
 $('logout').addEventListener('click', function(e){
   e.preventDefault();
   var out = function(){ ls('wc_admin', null); clearInterval(timer); KEY = ''; $('app').hidden = true; $('login').hidden = false; $('pw').value = ''; };
@@ -594,9 +617,13 @@ $('logout').addEventListener('click', function(e){
 window.addEventListener('beforeunload', function(e){ if (draft && dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 var A = ls('wc_admin');
-$('ep').value = (A && A.ep) || window.WC_ORDER_ENDPOINT || '';
-var LIVE = !!window.WC_ORDER_ENDPOINT; $('epWrap').hidden = LIVE; $('orSep').hidden = LIVE; $('demoBtn').hidden = LIVE; $('demoHint').hidden = LIVE;
+if ($('ep')) $('ep').value = window.WC_ORDER_ENDPOINT || (A && A.ep) || '/api/backend';
+var LIVE = !!(window.WC_ORDER_ENDPOINT || '/api/backend');
+if ($('epWrap')) $('epWrap').hidden = LIVE;
+if ($('orSep')) $('orSep').hidden = LIVE;
+if ($('demoBtn')) $('demoBtn').hidden = LIVE;
+if ($('demoHint')) $('demoHint').hidden = LIVE;
 $('em').value = ls('wc_admin_em') || '';
-if (A && A.local) { MODE = 'local'; loadContent().then(start); }
-else if (A && A.ep && A.key) { EP = A.ep; KEY = A.key; Promise.all([loadContent(), loadOrders()]).then(start, function(){ ls('wc_admin', null); }); }
+if (A && A.local && !window.WC_ORDER_ENDPOINT) { MODE = 'local'; loadContent().then(start); }
+else if (A && A.key) { EP = window.WC_ORDER_ENDPOINT || A.ep || '/api/backend'; KEY = A.key; Promise.all([loadContent(), loadOrders()]).then(start, function(){ ls('wc_admin', null); }); }
 })();

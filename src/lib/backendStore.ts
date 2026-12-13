@@ -71,7 +71,7 @@ function getAdminEmails(): string[] {
 }
 
 function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || "Wellness@2026";
+  return (process.env.ADMIN_PASSWORD || "Wellness@2026").trim();
 }
 
 // Simple in-memory rate limiters (10-minute windows)

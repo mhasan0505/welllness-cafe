@@ -24,30 +24,38 @@ export async function GET(req: NextRequest) {
   const action = p.get("action") || "";
   const key = p.get("key") || "";
 
-  if (action === "content") {
-    const content = await readContent();
+  try {
+    if (action === "content") {
+      const content = await readContent();
+      return NextResponse.json(
+        { ok: true, content },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    if (!isAuthed(key)) {
+      return NextResponse.json({ ok: false, error: "Wrong password" }, { status: 401 });
+    }
+
+    if (action === "history") {
+      const history = await getHistory();
+      return NextResponse.json({ ok: true, history });
+    }
+
+    const [orders, messages] = await Promise.all([getOrders(), getMessages()]);
+    return NextResponse.json({
+      ok: true,
+      orders,
+      statuses: STATUSES,
+      messages,
+    });
+  } catch (err) {
+    console.error("[api/backend GET]", err);
     return NextResponse.json(
-      { ok: true, content },
-      { headers: { "Cache-Control": "no-store" } }
+      { ok: false, error: err instanceof Error ? err.message : "Server error" },
+      { status: 500 }
     );
   }
-
-  if (!isAuthed(key)) {
-    return NextResponse.json({ ok: false, error: "Wrong password" }, { status: 401 });
-  }
-
-  if (action === "history") {
-    const history = await getHistory();
-    return NextResponse.json({ ok: true, history });
-  }
-
-  const [orders, messages] = await Promise.all([getOrders(), getMessages()]);
-  return NextResponse.json({
-    ok: true,
-    orders,
-    statuses: STATUSES,
-    messages,
-  });
 }
 
 export async function POST(req: NextRequest) {

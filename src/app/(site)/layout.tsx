@@ -1,6 +1,5 @@
 import "@/styles/site.css";
 import "@/styles/lightbox.css";
-import "@/styles/theme-60-30-10.css";
 import { CmsProvider } from "@/lib/cms";
 import { SiteShell } from "@/components/SiteShell";
 
