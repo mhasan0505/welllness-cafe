@@ -9,7 +9,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://wellnesscafebd.com"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://wellnesscafebd.com"
+  ),
   title: "Wellness Cafe | Coffee Shop in Dhaka · Dhanmondi Open 24/7",
   description:
     "Wellness Cafe is a calm coffee house in Bangladesh. Espresso, iced coffee, fresh bakes and meals. Dhanmondi is open 24 hours. Order on foodpanda.",

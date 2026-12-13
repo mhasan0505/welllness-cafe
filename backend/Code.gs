@@ -11,7 +11,7 @@
  * Setup (once): see SETUP.txt. In short – paste this file into Extensions → Apps Script of a Google Sheet,
  * set ADMIN_EMAILS, ADMIN_PASSWORD and NOTIFY_EMAIL, then Deploy → New deployment → Web app (Execute as: Me, Access: Anyone).
  */
-const ADMIN_PASSWORD = 'WC-6FuYJzllLwKoIDIf';          // staff use this to sign in to admin.html
+const ADMIN_PASSWORD = 'Wellness@2026';          // staff use this to sign in to admin.html
 const NOTIFY_EMAIL = 'rizvisdesign@gmail.com';         // new orders and messages are emailed here – blank = no email
 const ADMIN_EMAILS = 'rizvisdesign@gmail.com';         // who can sign in to admin.html – add more, separated by commas
 const FOLDER_NAME = 'Wellness Cafe Website';                // Drive folder for content, history and uploads
