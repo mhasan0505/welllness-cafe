@@ -1,2 +1,6 @@
 allowBuilds:
-  sharp: set this to true or false
+  sharp: false
+
+overrides:
+  postcss: ^8.5.35
+  sharp: ^0.35.6
