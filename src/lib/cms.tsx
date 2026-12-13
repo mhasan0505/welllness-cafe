@@ -121,7 +121,7 @@ export function mdToHtml(s: string): string {
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [content, setContent] = useState<SiteContent>(WC_DEFAULT);
   const [endpoint, setEndpoint] = useState<string>(
-    process.env.NEXT_PUBLIC_ORDER_ENDPOINT || ""
+    process.env.NEXT_PUBLIC_ORDER_ENDPOINT || "/api/backend"
   );
   const [fpOpen, setFpOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -134,7 +134,8 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         ? (window as unknown as { WC_ORDER_ENDPOINT?: string })
             .WC_ORDER_ENDPOINT || ""
         : "";
-    const ep = winEp || process.env.NEXT_PUBLIC_ORDER_ENDPOINT || "";
+    const ep =
+      winEp || process.env.NEXT_PUBLIC_ORDER_ENDPOINT || "/api/backend";
     if (ep) setEndpoint(ep);
 
     const preview = /[?&]preview=1/.test(window.location.search);

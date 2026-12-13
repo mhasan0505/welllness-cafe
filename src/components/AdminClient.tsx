@@ -26,8 +26,9 @@ export function AdminClient() {
     (async () => {
       try {
         const w = window as unknown as Record<string, unknown>;
-        if (!w.WC_ORDER_ENDPOINT && process.env.NEXT_PUBLIC_ORDER_ENDPOINT) {
-          w.WC_ORDER_ENDPOINT = process.env.NEXT_PUBLIC_ORDER_ENDPOINT;
+        if (!w.WC_ORDER_ENDPOINT) {
+          w.WC_ORDER_ENDPOINT =
+            process.env.NEXT_PUBLIC_ORDER_ENDPOINT || "/api/backend";
         }
         if (!w.WC_DEFAULT) await loadScript("/content.js");
         if (!w.WC_META) await loadScript("/cms-meta.js");
