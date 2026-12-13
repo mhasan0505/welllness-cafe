@@ -3,17 +3,50 @@ import mysql, { Pool } from "mysql2/promise";
 let pool: Pool | null = null;
 let schemaReady: Promise<void> | null = null;
 
+let warnedPlaceholder = false;
+
 function isPlaceholder(v: string): boolean {
   return /^(your_|change[-_]this|placeholder)/i.test(v.trim());
 }
 
 export function isMysqlConfigured(): boolean {
-  if ((process.env.DATABASE_URL || "").trim()) return true;
-  return !!(
-    (process.env.MYSQL_HOST || "").trim() &&
-    (process.env.MYSQL_USER || "").trim() &&
-    (process.env.MYSQL_DATABASE || "").trim()
-  );
+  const url = (process.env.DATABASE_URL || "").trim();
+  if (url) {
+    if (isPlaceholder(url)) {
+      if (!warnedPlaceholder) {
+        warnedPlaceholder = true;
+        console.warn(
+          "[db] DATABASE_URL contains a placeholder value; falling back to local .data/ storage."
+        );
+      }
+      return false;
+    }
+    return true;
+  }
+
+  const host = (process.env.MYSQL_HOST || "").trim();
+  const user = (process.env.MYSQL_USER || "").trim();
+  const database = (process.env.MYSQL_DATABASE || "").trim();
+  const password = process.env.MYSQL_PASSWORD || "";
+
+  if (!host || !user || !database) return false;
+
+  if (
+    isPlaceholder(host) ||
+    isPlaceholder(user) ||
+    isPlaceholder(database) ||
+    isPlaceholder(password)
+  ) {
+    if (!warnedPlaceholder) {
+      warnedPlaceholder = true;
+      console.warn(
+        "[db] MYSQL_* contains placeholder values; falling back to local .data/ storage. Update Hostinger environment variables to enable MySQL."
+      );
+    }
+    return false;
+  }
+
+  return true;
 }
 
 export function getPool(): Pool {
@@ -21,11 +54,6 @@ export function getPool(): Pool {
 
   const url = (process.env.DATABASE_URL || "").trim();
   if (url) {
-    if (isPlaceholder(url)) {
-      throw new Error(
-        "Database configuration error: DATABASE_URL still contains a placeholder value."
-      );
-    }
     pool = mysql.createPool({
       uri: url,
       waitForConnections: true,
@@ -37,11 +65,6 @@ export function getPool(): Pool {
     const user = (process.env.MYSQL_USER || "").trim();
     const database = (process.env.MYSQL_DATABASE || "").trim();
     const password = process.env.MYSQL_PASSWORD || "";
-    if (isPlaceholder(user) || isPlaceholder(database) || isPlaceholder(password)) {
-      throw new Error(
-        "Database configuration error: replace placeholder MYSQL_* values in your hosting environment variables (or clear them to use file storage)."
-      );
-    }
 
     const ssl =
       process.env.MYSQL_SSL === "true" || process.env.MYSQL_SSL === "1"
