@@ -1,0 +1,225 @@
+/* ==========================================================================
+   60–30–10 Color System for Wellness Cafe
+   --------------------------------------------------------------------------
+   60% White        : #FFFFFF (--paper / --white) — backgrounds, cards, space
+   30% Brand Green  : #9CAF88 (--sage) & #556B4E (--olive) — brand identity
+   10% Contrast     : #B85A34 (--accent) — Roasted Terracotta primary actions
+                      and focal accents
+
+   Want to preview another 10% accent? Swap --accent and --accent-d below:
+     • Roasted Terracotta (default) : #B85A34 / #9A4624
+     • Burnished Caramel            : #B06A2E / #915420
+     • Deep Espresso                : #4B2E24 / #362018
+     • Muted Fig / Berry            : #8C3B4A / #712D3A
+   ========================================================================== */
+
+:root {
+  /* Active 10% Accent: Burnished Caramel / Coffee Amber */
+  --accent: #B06A2E;
+  --accent-d: #8F521E;
+  --accent-l: #E5B27E;
+  --accent-soft: rgba(176, 106, 46, 0.1);
+  --accent-ring: rgba(176, 106, 46, 0.32);
+}
+
+/* Focus ring */
+:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Subtle warm accent separator inside the 30% olive announcement bar */
+.ann span::after {
+  background: var(--accent-l);
+  opacity: 0.9;
+}
+
+/* Active navigation state */
+.nav ul a[aria-current="page"] {
+  border-color: var(--accent);
+}
+.nav ul a:hover {
+  color: var(--accent);
+}
+.drawer nav a[aria-current="page"] {
+  color: var(--accent);
+}
+
+/* Primary solid CTAs — core 10% contrast role */
+.btn-solid,
+.hero .btn-solid,
+.hero.layered .btn-solid,
+.ckhero .btn-solid,
+.storyband .btn-solid,
+.cta2-a .btn-solid,
+.car3-mail .btn-solid,
+.smap-card .btn-forest,
+.smap-card .btn-olive,
+.smap-card .btn-char,
+#cake-order .cd-go,
+.ck-bar .btn-solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-solid:hover,
+.hero .btn-solid:hover,
+.hero.layered .btn-solid:hover,
+.ckhero .btn-solid:hover,
+.cta2-a .btn-solid:hover,
+.car3-mail .btn-solid:hover,
+.smap-card .btn-forest:hover,
+.smap-card .btn-olive:hover,
+.smap-card .btn-char:hover,
+#cake-order .cd-go:hover,
+.ck-bar .btn-solid:hover {
+  background: var(--accent-d);
+  border-color: var(--accent-d);
+  color: #FFFFFF;
+}
+
+.storyband .btn-solid:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--accent-d);
+}
+
+/* Secondary link underlines on hover */
+.tlink:hover,
+.way-link:hover,
+.ocard .link:hover,
+.copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Filter chips (Menu & Cakes) */
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.chip[aria-pressed="true"]:hover {
+  background: var(--accent-d);
+  border-color: var(--accent-d);
+  color: #FFFFFF;
+}
+
+/* Prices — crisp scannable 10% focal accents */
+.pprice:not(.na),
+.mp,
+.lb-p,
+.ci-t,
+.cd-total b {
+  color: var(--accent);
+}
+
+/* Cakes showcase badge & action arrow */
+.ckshow-badge {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.ckshow-tag .t-go {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.ckshow-tag:hover .t-go {
+  background: var(--accent-d);
+}
+.ckshow-thumbs button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+/* Cake card Add button & subtle flash */
+.ck-add {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.ck-add:hover {
+  background: var(--accent-d);
+  border-color: var(--accent-d);
+  color: #FFFFFF;
+}
+.ck-size button:focus-visible {
+  outline-color: var(--accent);
+}
+.ck-custom .btn-line:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Outlet 3D Map active states */
+.slist button.active .n {
+  color: var(--accent);
+}
+.slist button.tour::after {
+  background: var(--accent);
+}
+.seg button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+/* About page CEO video play trigger */
+.ceo-pill .ceo-btn {
+  background: var(--accent);
+}
+.ceo-pill .ceo-btn::before {
+  border-color: var(--accent-ring);
+}
+.ceo-play:hover .ceo-btn {
+  background: var(--accent-d);
+}
+
+/* Foodpanda sheet & mobile drawer accent cue */
+.fp-row:hover .fp-go,
+.fp-row:focus-visible .fp-go {
+  color: var(--accent);
+}
+.dc-btn.solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.dc-btn.solid:hover {
+  background: var(--accent-d);
+  border-color: var(--accent-d);
+}
+
+/* Blog page 10% accent touchpoints */
+.bpf-tag::before {
+  background: var(--accent);
+}
+.bpf:hover .bpf-cta {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.bp-list .ap-card:hover .ap-meta i {
+  color: var(--accent);
+}
+.bp-soc .ig {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.bp-soc .ig:hover {
+  background: var(--accent-d);
+}
+
+/* Form focus & submit feedback */
+.cform input:focus,
+.cform select:focus,
+.cform textarea:focus,
+.cp-form input:focus,
+.cp-form select:focus,
+.cp-form textarea:focus,
+.ck-fs input:focus,
+.ck-fs select:focus,
+.ck-fs textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
