@@ -1,0 +1,61 @@
+WELLNESS CAFE – WEBSITE BACKEND (about 15 minutes, free)
+
+What you get
+  • admin.html – a dashboard to edit the whole website and manage cake orders
+  • Every text, the hero photo/video, menu & prices, cakes, outlets, press, FAQ and contact details are editable
+  • Photos and videos you upload are stored in Google Drive
+  • Cake orders and Contact-page messages land in a Google Sheet (+ email)
+  • Every publish is saved; restore any older version from History
+
+1. Google Sheet
+   - Signed in with the company Google account, open sheets.new.
+     Name it "Wellness Cafe – Website".
+
+2. Script
+   - In the Sheet: Extensions > Apps Script. Delete the sample code, paste all of Code.gs
+     (Code.txt is the exact same code – open that one if your phone/PC won't preview .gs files).
+   - ADMIN_EMAILS, ADMIN_PASSWORD and NOTIFY_EMAIL at the top are already filled in.
+     ADMIN_EMAILS = who can sign in to the admin. Add more staff with commas:
+       const ADMIN_EMAILS = 'rizvisdesign@gmail.com, manager@example.com';
+     Change NOTIFY_EMAIL if order/message alerts should go to another inbox.
+   - Save.
+
+3. Deploy
+   - Deploy > New deployment > Web app
+       Execute as: Me
+       Who has access: Anyone
+   - Deploy, allow the permissions (Sheets, Drive, Mail), copy the Web app URL (ends with /exec).
+
+4. Website
+   - Open order-config.js and paste the URL:
+       window.WC_ORDER_ENDPOINT = 'https://script.google.com/macros/s/XXXX/exec';
+   - Upload all website files to your hosting.
+
+5. First sign-in
+   - Open yoursite.com/admin.html and sign in with an admin email and the password.
+   - Press Publish once. This copies the current website content to the backend.
+   - From now on: edit > Publish. Visitors see the change on their next page view.
+   - New cake orders show under Cake orders, Contact-page messages under Messages.
+     Both are also in the Google Sheet (tabs "Orders" and "Messages") and arrive by email.
+
+Tips
+   - Hero video: MP4, landscape, 10–20 s, under 15 MB loads best. For the fastest video,
+     upload the file to your hosting (e.g. /media/hero.mp4) and paste that link instead of uploading.
+   - Map pins: in Google Maps right-click the outlet > click the numbers > paste into Latitude / Longitude.
+   - "Preview" in the dashboard shows your unpublished changes in a new tab, only to you.
+   - Changing the script later: Deploy > Manage deployments > Edit > Version: New version (same URL).
+   - Without the backend, admin.html can still be opened "in this browser only" to try things out.
+
+Built-in rules (top of Code.gs)
+   - TZ = 'Asia/Dhaka' – order IDs, dates and times are Bangladesh time.
+   - MIN_DAYS_AHEAD = 1 – cakes must be ordered at least 1 day ahead (checked on the website and here).
+   - MAX_ORDERS_10MIN = 40, MAX_MSGS_10MIN = 30 – flood guard against spam.
+   - 20 wrong passwords lock sign-in for 10 minutes.
+   - KEEP_VERSIONS = 40 – older published versions are removed automatically.
+
+বাংলায় সংক্ষেপে
+   1. sheets.new → নতুন Sheet → Extensions → Apps Script
+   2. পুরনো কোড মুছে Code.txt-এর পুরো কোড পেস্ট → Save
+   3. Deploy → New deployment → Web app → Execute as: Me, Access: Anyone → Deploy → Allow
+   4. /exec দিয়ে শেষ হওয়া লিংকটা order-config.js-এ বসান (অথবা Claude-কে পাঠান)
+   5. admin.html → ইমেইল + পাসওয়ার্ড দিয়ে লগইন → একবার Publish
